@@ -8,9 +8,10 @@ on:
       - 'go.mod'
       - 'go.sum'
 
-  # Keep the same-repo guard below while this trigger is pull_request_target: without it, fork code runs in the base repo context.
-  pull_request_target:
+  # Runs fork code: stay on `pull_request` and hosted runners.
+  pull_request:
     paths:
+      - '.github/workflows/go-lint.yaml'
       - '**.go'
       - 'go.mod'
       - 'go.sum'
@@ -24,12 +25,10 @@ jobs:
   golangci:
     timeout-minutes: 60
     name: lint
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-go@v6
         with:
