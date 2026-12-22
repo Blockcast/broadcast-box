@@ -8,7 +8,7 @@ on:
       - 'go.mod'
       - 'go.sum'
 
-  # Base-branch admission keeps fork-controlled workflow edits off ARC.
+  # Keep the same-repo guard below while this trigger is pull_request_target: without it, fork code runs in the base repo context.
   pull_request_target:
     paths:
       - '**.go'
