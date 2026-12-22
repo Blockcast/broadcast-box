@@ -14,7 +14,7 @@ on:
 jobs:
   docker:
     timeout-minutes: 60
-    runs-on: {group: default-tools, labels: arc-dind}
+    runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
