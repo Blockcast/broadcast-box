@@ -220,23 +220,24 @@ To use Broadcast Box navigate to: `http://<YOUR_IP>:8080`. In your broadcast too
 
 ### Docker
 
-A Docker image is also provided to make it easier to run locally and in production. The arguments you run the Dockerfile with depending on
-if you are using it locally or a server.
+A Dockerfile is also provided to make it easier to run locally and in production. First build the image from this repository with
+`docker build -t broadcast-box .`. The arguments you run it with depend on if you are using it locally or a server.
 
-If you want to run locally execute `docker run -e UDP_MUX_PORT=8080 -e NAT_1_TO_1_IP=127.0.0.1 -p 8080:8080 -p 8080:8080/udp seaduboi/broadcast-box`.
+If you want to run locally execute `docker run -e UDP_MUX_PORT=8080 -e NAT_1_TO_1_IP=127.0.0.1 -p 8080:8080 -p 8080:8080/udp broadcast-box`.
 This will make broadcast-box available on `http://localhost:8080`. The UDPMux is needed because Docker on macOS/Windows runs inside a NAT.
 
-If you are running on AWS (or other cloud providers) execute. `docker run --net=host -e INCLUDE_PUBLIC_IP_IN_NAT_1_TO_1_IP=yes seaduboi/broadcast-box`
+If you are running on AWS (or other cloud providers) execute. `docker run --net=host -e INCLUDE_PUBLIC_IP_IN_NAT_1_TO_1_IP=yes broadcast-box`
 broadcast-box needs to be run in net=host mode. broadcast-box listens on random UDP ports to establish sessions.
 
 ### Docker Compose
 
-A Docker Compose is included that uses LetsEncrypt for automated HTTPS. It also includes Watchtower so your instance of Broadcast Box
-will be automatically updated every night. If you are running on a VPS/Cloud server this is the quickest/easiest way to get started.
+A Docker Compose is included that uses LetsEncrypt for automated HTTPS. It builds Broadcast Box from this repository; Watchtower updates the
+other containers every night. To update Broadcast Box, run `git pull` and the command below again. If you are running on a VPS/Cloud server this is
+the quickest/easiest way to get started.
 
 ```console
 export URL=my-server.com
-docker-compose up -d
+docker-compose up -d --build
 ```
 
 ## URL Parameters
