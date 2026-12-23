@@ -12,6 +12,9 @@ services:
     container_name: broadcast-box
     network_mode: "host"
     privileged: true
+    volumes:
+      # Reserved stream profiles must survive recreating the container.
+      - profiles:/broadcast-box/profiles
 
   caddy:
     image: lucaslorentz/caddy-docker-proxy:ci-alpine
@@ -33,3 +36,4 @@ services:
 
 volumes:
   caddy_data: {}
+  profiles: {}

@@ -232,13 +232,17 @@ broadcast-box needs to be run in net=host mode. broadcast-box listens on random 
 ### Docker Compose
 
 A Docker Compose is included that uses LetsEncrypt for automated HTTPS. It builds Broadcast Box from this repository; Watchtower updates the
-other containers every night. To update Broadcast Box, run `git pull` and the command below again. If you are running on a VPS/Cloud server this is
-the quickest/easiest way to get started.
+other containers every night. If you are running on a VPS/Cloud server this is the quickest/easiest way to get started.
 
 ```console
 export URL=my-server.com
-docker-compose up -d --build
+docker-compose build --pull
+docker-compose up -d
 ```
+
+To update Broadcast Box, run `git pull` and then all three commands again, with your domain in `URL`. Stream profiles are kept in a volume.
+If your container was created without that volume, save them before updating with `docker cp broadcast-box:/broadcast-box/profiles ../profiles-backup`,
+and restore them afterwards with `docker cp ../profiles-backup/. broadcast-box:/broadcast-box/profiles`.
 
 ## URL Parameters
 
