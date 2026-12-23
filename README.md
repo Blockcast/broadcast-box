@@ -234,25 +234,31 @@ broadcast-box needs to be run in net=host mode. broadcast-box listens on random 
 A Docker Compose is included that uses LetsEncrypt for automated HTTPS. It builds Broadcast Box from this repository; Watchtower updates the
 other containers every night. If you are running on a VPS/Cloud server this is the quickest/easiest way to get started.
 
-Stream profiles are kept in `./profiles`, assuming the default `STREAM_PROFILE_PATH`.
+Stream profiles are kept in `./profiles`, assuming the default `STREAM_PROFILE_PATH`. Their file names contain publishing tokens, so keep the
+directory private.
 
-**Upgrading?** If you already have a `broadcast-box` container without this directory mounted, copy its profiles out before starting, or they are
-lost. If the command reports that the path does not exist, there is nothing to copy. Otherwise do not start until it succeeds.
+To start Broadcast Box, or to update it after `git pull`:
 
-```console
-docker cp broadcast-box:/broadcast-box/profiles/. profiles
-```
+1. Build:
 
-Start Broadcast Box. Profile file names contain publishing tokens, so the directory is made private:
+   ```console
+   docker-compose build --pull
+   ```
 
-```console
-export URL=my-server.com
-mkdir -p profiles && chmod 700 profiles
-docker-compose build --pull
-docker-compose up -d
-```
+2. **Upgrading only:** if your `broadcast-box` container was created without `./profiles` mounted, copy its profiles out now, or they are lost.
+   If `./profiles` already holds files, first move it to a private directory outside the checkout, so that removed or reset tokens do not come back.
+   If the command reports that the container path does not exist, there is nothing to copy. Otherwise do not continue until it succeeds.
 
-To update Broadcast Box, run `git pull`, then the upgrade step above if it applies, then the start commands with your domain in `URL`.
+   ```console
+   docker cp broadcast-box:/broadcast-box/profiles/. profiles && chmod 700 profiles
+   ```
+
+3. Start, with your domain in `URL`:
+
+   ```console
+   export URL=my-server.com
+   mkdir -p profiles && chmod 700 profiles && docker-compose up -d
+   ```
 
 ## URL Parameters
 
