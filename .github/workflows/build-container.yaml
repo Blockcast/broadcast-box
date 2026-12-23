@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - 'Dockerfile'
+      - '.dockerignore'
       - '.github/workflows/build-container.yaml'
 
 permissions:

@@ -234,15 +234,30 @@ broadcast-box needs to be run in net=host mode. broadcast-box listens on random 
 A Docker Compose is included that uses LetsEncrypt for automated HTTPS. It builds Broadcast Box from this repository; Watchtower updates the
 other containers every night. If you are running on a VPS/Cloud server this is the quickest/easiest way to get started.
 
+Stream profiles are kept in a volume, assuming the default `STREAM_PROFILE_PATH`. If you already have a `broadcast-box` container without that
+volume, save its profiles **before** running the commands below, or they are lost. If `mkdir` fails, check what the old directory holds first.
+
+```console
+mkdir -m 700 ../profiles-backup && docker cp broadcast-box:/broadcast-box/profiles ../profiles-backup/
+```
+
+Start Broadcast Box:
+
 ```console
 export URL=my-server.com
 docker-compose build --pull
 docker-compose up -d
 ```
 
-To update Broadcast Box, run `git pull` and then all three commands again, with your domain in `URL`. Stream profiles are kept in a volume.
-If your container was created without that volume, save them before updating with `docker cp broadcast-box:/broadcast-box/profiles ../profiles-backup`,
-and restore them afterwards with `docker cp ../profiles-backup/. broadcast-box:/broadcast-box/profiles`.
+If you saved profiles, restore them:
+
+```console
+docker cp ../profiles-backup/profiles/. broadcast-box:/broadcast-box/profiles
+```
+
+Check that they work, then delete `../profiles-backup`: its file names contain publishing tokens.
+
+To update Broadcast Box, run `git pull` and then the three start commands again, with your domain in `URL`.
 
 ## URL Parameters
 
