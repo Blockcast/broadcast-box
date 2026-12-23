@@ -4,11 +4,17 @@ services:
   broadcast-box:
     environment:
     - INCLUDE_PUBLIC_IP_IN_NAT_1_TO_1_IP=yes
-    image: seaduboi/broadcast-box:latest
+    build: .
+    labels:
+      # Built locally, so there is no registry image for Watchtower to pull.
+      com.centurylinklabs.watchtower.enable: "false"
     hostname: broadcast-box
     container_name: broadcast-box
     network_mode: "host"
     privileged: true
+    volumes:
+      # Reserved stream profiles must survive recreating the container.
+      - ./profiles:/broadcast-box/profiles
 
   caddy:
     image: lucaslorentz/caddy-docker-proxy:ci-alpine
