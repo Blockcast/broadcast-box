@@ -3,6 +3,10 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'README.md'
+      - 'CONTRIBUTING.md'
+      - 'LICENSE'
     tags:
       - v*
   pull_request:
@@ -62,6 +66,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # What the ref points at now, not the triggering commit: a late or re-run
+          # publish of main then ships its tip and cannot move `latest` back.
+          ref: ${{ github.ref }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -76,26 +84,20 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Check whether this commit is the tip of main
-        id: tip
-        shell: bash
-        run: |
-          tip=$(git ls-remote origin refs/heads/main | cut -f1)
-          echo "is_tip=$([ "$tip" = "$GITHUB_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
       - name: Extract metadata (tags, labels) for Docker
         id: meta
         uses: docker/metadata-action@v6
         with:
+          # On main, label the image with the commit actually checked out.
+          context: ${{ github.ref_type == 'branch' && 'git' || 'workflow' }}
           images: ghcr.io/${{ github.repository }}
-          # Only a main run on main's tip writes `latest`: not tags, not re-runs of old commits.
+          # Tags never write `latest`: one cut from an old commit would move it back.
           flavor: latest=false
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' && steps.tip.outputs.is_tip == 'true' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=ref,event=tag
 
       - name: Build and push
-        if: steps.meta.outputs.tags != ''
         uses: docker/build-push-action@v7
         with:
           context: .
