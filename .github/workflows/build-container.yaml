@@ -67,9 +67,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # What the ref points at now, not the triggering commit: a late or re-run
-          # publish of main then ships its tip and cannot move `latest` back.
-          ref: ${{ github.ref }}
+          # On main, build the tip, not the triggering commit: a late or re-run publish
+          # then cannot move `latest` back. Tags keep the default, which fails on a moved tag.
+          ref: ${{ github.ref_type == 'branch' && github.ref || '' }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
