@@ -10,11 +10,57 @@ on:
       - '.github/**'
     tags:
       - v*
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - '.github/workflows/build-container.yaml'
+
+permissions:
+  contents: read
 
 jobs:
-  docker:
+  # Separate job, so PR code never holds a packages: write token.
+  build:
+    if: github.event_name == 'pull_request'
     timeout-minutes: 60
-    runs-on: {group: default-tools, labels: arc-dind}
+    runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest
+            type=ref,event=tag
+
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64, linux/arm64
+          push: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  docker:
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    timeout-minutes: 60
+    runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -24,12 +70,6 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: 'Login to GitHub Container Registry'
         uses: docker/login-action@v4
@@ -42,9 +82,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: |
-            seaduboi/broadcast-box
-            ghcr.io/${{ github.repository }}
+          images: ghcr.io/${{ github.repository }}
           tags: |
             type=raw,value=latest
             type=ref,event=tag

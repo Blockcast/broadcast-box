@@ -5,9 +5,10 @@ on:
       - main
     paths:
       - 'web/**'
-  # Base-branch admission keeps fork-controlled workflow edits off ARC.
-  pull_request_target:
+  # Runs fork code: stay on `pull_request` and hosted runners.
+  pull_request:
     paths:
+      - '.github/workflows/node-lint.yaml'
       - 'web/**'
 
 permissions:
@@ -21,12 +22,10 @@ jobs:
   lint:
     timeout-minutes: 60
     name: Lint
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: {group: default-tools, labels: arc-light}
+    runs-on: ubuntu-latest  # BLO-56666: public repo leaves org groups 1/21
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
